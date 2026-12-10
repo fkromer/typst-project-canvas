@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Project Canvas — Website Relaunch",
+    "locale": "en"
+  },
+  "created-by": "Alice (project lead)",
+  "created-where": "Berlin",
+  "created-when": "2025-12-10",
+  "fields": [
+    {
+      "key": "purpose",
+      "content": {
+        "en": "The current website does not reflect the new brand and loses leads.",
+        "de": "Die aktuelle Website spiegelt die neue Marke nicht wider und verliert Leads."
+      }
+    },
+    {
+      "key": "result",
+      "content": "New public website with migrated content, live by week 12."
+    },
+    {
+      "key": "customer",
+      "content": [
+        "Pays for the project (sponsor): marketing board",
+        "Starts and stops the project (owner): CEO",
+        "Impacted by the result (beneficiary): sales team"
+      ]
+    },
+    {
+      "key": "team",
+      "content": [
+        "Alice (project lead)",
+        "Bob (design)",
+        "Carol (content)",
+        "Dave (development)"
+      ]
+    },
+    {
+      "key": "budget",
+      "content": "18.000 € external costs, 400 h internal effort."
+    },
+    {
+      "key": "milestones",
+      "content": [
+        "Kick-off: week 1",
+        "Design approved: week 4",
+        "Content migrated: week 8",
+        "Go-live: week 12"
+      ]
+    },
+    {
+      "key": "quality",
+      "content": "Customer is happy about a fast, accessible website with up-to-date content."
+    },
+    {
+      "key": "resources",
+      "content": [
+        "Project workspace in the design tool",
+        "Weekly on-site team meeting room",
+        "CMS and staging environment"
+      ]
+    },
+    {
+      "key": "risks-opportunities",
+      "content": [
+        "Risk: content delivery delayed by subject owners",
+        "Risk: SEO ranking loss during migration",
+        "Opportunity: press coverage at go-live"
+      ]
+    },
+    {
+      "key": "environment",
+      "content": [
+        "Tailwind: new brand guidelines already approved",
+        "Headwind: busy season blocks sales for feedback"
+      ]
+    },
+    {
+      "key": "time",
+      "content": "Start: week 1, end: week 12; go-live date is fixed."
+    }
+  ]
+}

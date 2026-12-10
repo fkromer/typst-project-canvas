@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-canvas-0.1.0.schema.json",
+  "title": "Project Canvas Schema",
+  "description": "Data model for the project-canvas Typst template. The canvas fields are an open set: every entry of 'fields' is rendered as a captioned canvas cell. The example data includes the confirmed minimal field set (SPEC RD-5): result, customer, team, milestones, budget.",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "title": "Metadata",
+      "description": "Optional metadata. 'title' overrides the built-in canvas title (SPEC RC-2).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locale": {
+          "title": "Locale",
+          "description": "Language switch (SPEC RD-6). BCP-47 language tag; selects the localized canvas title and the localized captions of standard fields ('key'). The languages correspond to the downloadable OTF Project Canvas PDFs (SPEC RS-3).",
+          "type": "string",
+          "enum": [
+            "en",
+            "de",
+            "es",
+            "fr",
+            "nl",
+            "cs",
+            "sk",
+            "ru",
+            "vi",
+            "pt",
+            "tr"
+          ],
+          "default": "en"
+        }
+      },
+      "additionalProperties": false
+    },
+    "created-by": {
+      "title": "Created by",
+      "description": "Optional metadata: who created the canvas. Rendered in the metadata footer line.",
+      "type": "string",
+      "minLength": 1
+    },
+    "created-where": {
+      "title": "Created where",
+      "description": "Optional metadata: where the canvas was created. Rendered in the metadata footer line.",
+      "type": "string",
+      "minLength": 1
+    },
+    "created-when": {
+      "title": "Created when",
+      "description": "Optional metadata: when the canvas was created. Rendered in the metadata footer line.",
+      "type": "string",
+      "minLength": 1
+    },
+    "fields": {
+      "title": "Canvas fields",
+      "description": "Ordered list of canvas fields. 'caption' is the displayed field name, 'content' is a single text or a list of texts (rendered as a bullet list).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "description": "Displayed field name. Either a single text or a per-language object keyed by locale tags (SPEC RD-1, RD-6); the entry matching 'meta.locale' is rendered automatically, falling back to 'en'.",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "enum": [
+                    "en",
+                    "de",
+                    "es",
+                    "fr",
+                    "nl",
+                    "cs",
+                    "sk",
+                    "ru",
+                    "vi",
+                    "pt",
+                    "tr"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "content": {
+            "title": "Content",
+            "description": "Field content. Either a single text, a list of texts (rendered as a bullet list), or a per-language object keyed by locale tags (SPEC RD-3, RD-6); the entry matching 'meta.locale' is rendered automatically, falling back to 'en'.",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "enum": [
+                    "en",
+                    "de",
+                    "es",
+                    "fr",
+                    "nl",
+                    "cs",
+                    "sk",
+                    "ru",
+                    "vi",
+                    "pt",
+                    "tr"
+                  ]
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "key": {
+            "title": "Standard field key",
+            "description": "Stable identifier of a standard OTF Project Canvas field (SPEC RS-3). If given, the caption is resolved from the locale selected via meta.locale; 'caption' may still be given to override.",
+            "type": "string",
+            "enum": [
+              "purpose",
+              "budget",
+              "team",
+              "environment",
+              "milestones",
+              "quality",
+              "result",
+              "customer",
+              "resources",
+              "risks-opportunities",
+              "time"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "caption",
+              "content"
+            ]
+          },
+          {
+            "required": [
+              "key",
+              "content"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "fields"
+  ],
+  "additionalProperties": false
+}

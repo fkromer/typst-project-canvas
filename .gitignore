@@ -1,0 +1,6 @@
+*.pdf
+*.png
+!thumbnail*
+.tmptest/
+.locale-build/
+!SPEC/*.png

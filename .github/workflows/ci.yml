@@ -1,0 +1,116 @@
+# Single GitHub Actions workflow for this repository.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+
+jobs:
+  format:
+    # Formatting via typstyle using typstyle-action.
+    name: Formatting (typstyle)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Typst formatting with typstyle
+        uses: typstyle-rs/typstyle-action@v1.0.1
+        with:
+          opts: --check
+          # The action's entrypoint runs: find "$INPUT_INPUTS" -name '*.typ'
+          # so this MUST be a single path. The default '.' covers all
+          # .typ files (lib.typ and template/*.typ) recursively.
+          inputs: .
+
+  validate-json:
+    name: JSON schema validation (jsonschema-cli)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Rust-based CLI tools MUST be installed from pinned prebuilt release
+      # binaries instead of being compiled from source (RT-5).
+      - name: Install jsonschema-cli (prebuilt release binary, RT-5)
+        run: |
+          curl -fsSL \
+            https://github.com/Stranger6667/jsonschema-rs/releases/download/cli-v0.65.0/jsonschema-cli-x86_64-unknown-linux-musl.tar.gz \
+            | tar -xz -C /usr/local/bin jsonschema-cli
+          jsonschema --version
+
+      - name: Validate example data (RC-4, RCI-7)
+        run: |
+          jsonschema --instance template/project-canvas.json \
+            template/project-canvas-0.1.0-schema.json
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [format, validate-json]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Typst
+        uses: typst-community/setup-typst@v5
+        with:
+          # Pinned typst version, matching typst.toml.
+          typst-version: "0.15.1"
+
+      # template/project-canvas.typ imports the package via '@local/project-canvas:0.1.0',
+      # so the repository must be installed into the local package namespace.
+      - name: Install package into local namespace
+        run: |
+          mkdir -p "$HOME/.local/share/typst/packages/local/project-canvas"
+          ln -sfn "$GITHUB_WORKSPACE" \
+            "$HOME/.local/share/typst/packages/local/project-canvas/0.1.0"
+
+      # The layout uses the bundled Kalam font (fonts/, OFL); point typst
+      # at the repository font directory.
+      - name: Compile (PDF 2.0)
+        run: typst compile --root . --font-path fonts --pdf-standard 2.0 template/project-canvas.typ template/project-canvas.pdf
+
+      # Per-locale PDFs (RCI-8): one PDF per supported locale (RD-6).
+      # The locale list MUST be kept in sync with the locale set of RD-6.
+      - name: Compile per-locale PDFs (RCI-8)
+        run: |
+          mkdir -p .locale-build
+          for locale in en de es fr nl cs sk ru vi pt tr; do
+            printf '#import "@local/project-canvas:0.1.0": from-data\n#let data = json("/template/project-canvas.json")\n#from-data((..data, meta: (..data.meta, locale: "%s")))\n' "$locale" \
+              > ".locale-build/$locale.typ"
+            typst compile --root . --font-path fonts --pdf-standard 2.0 \
+              ".locale-build/$locale.typ" ".locale-build/project-canvas-$locale.pdf"
+          done
+
+      - name: Validate per-locale PDFs (RCI-8)
+        run: |
+          for pdf in .locale-build/project-canvas-*.pdf; do
+            test "$(head -c 8 "$pdf")" = "%PDF-2.0" \
+              || { echo "::error::$pdf is not PDF 2.0"; exit 1; }
+          done
+          test "$(ls .locale-build/project-canvas-*.pdf | wc -l)" -eq 11 \
+            || { echo "::error::expected 11 per-locale PDFs"; exit 1; }
+
+      # Smoke test: 'typst init' must produce a compilable project.
+      - name: Init smoke test (typst init)
+        run: |
+          typst init @local/project-canvas:0.1.0 .tmptest
+          typst compile --root . --font-path fonts --pdf-standard 2.0 .tmptest/project-canvas.typ .tmptest/project-canvas.pdf
+
+      - name: Validate generated PDF
+        run: |
+          test "$(head -c 8 template/project-canvas.pdf)" = "%PDF-2.0" \
+            || { echo "::error::PDF export is not PDF 2.0"; exit 1; }
+          test -s template/project-canvas.pdf
+
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-canvas-pdfs
+          path: |
+            template/project-canvas.pdf
+            .tmptest/project-canvas.pdf
+            .locale-build/project-canvas-*.pdf

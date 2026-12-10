@@ -1,0 +1,18 @@
+[package]
+name = "project-canvas"
+version = "0.1.0"
+# Typst compiler compatibility.
+compiler = "0.15.1"
+entrypoint = "lib.typ"
+description = "A Typst template for a Project Canvas."
+authors = ["Florian Kromer"]
+license = "MIT"
+repository = "https://github.com/kromer/typst-project-canvas"
+keywords = ["project canvas", "project", "canvas", "workshop"]
+categories = ["office", "presentation"]
+exclude = ["README.md", "LICENSE", "AGENTS.md", ".github", ".agents"]
+
+[template]
+path = "template"
+entrypoint = "project-canvas.typ"
+thumbnail = "thumbnail.png"
